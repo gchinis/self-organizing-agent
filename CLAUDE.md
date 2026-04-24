@@ -9,11 +9,15 @@ In the end of every task:
 ## Project Knowledge
 
 ### Application (`application/`)
-- Flask web app using the app factory pattern (`create_app()` in `app/__init__.py`)
+- Flask web app using the app factory pattern (`create_app(config_name)` in `app/__init__.py`)
 - Routes defined in a Blueprint (`app/routes.py`)
 - HTML templates in `app/templates/`
+- Config loaded from `config.py`; env selection via `FLASK_ENV` (development/production/testing); defaults to development
+- `config.py` calls `load_dotenv()` at import time — copy `.env.example` to `.env` for local secrets
 - Virtual env at `application/.venv`; activate with `source .venv/bin/activate`
-- Run: `python run.py` (debug mode, port 8000 — port 5000 conflicts with macOS AirPlay Receiver)
-- Test: `.venv/bin/pytest tests/ -v`
-- Lint: `.venv/bin/flake8 app/ run.py`
+- Run: `python run.py` (port 8000 — port 5000 conflicts with macOS AirPlay Receiver; debug mode comes from config)
+- Test: `.venv/bin/pytest tests/ -v --cov=app --cov-report=term-missing`
+- Lint: `.venv/bin/flake8 app/ run.py config.py`
+- Format: `.venv/bin/black app/ run.py config.py`
 - Dev deps in `requirements-dev.txt`; prod deps in `requirements.txt`
+- CI: GitHub Actions at `.github/workflows/ci.yml` — runs pytest+cov, flake8, black --check on push/PR
