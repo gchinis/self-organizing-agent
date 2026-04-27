@@ -7,7 +7,7 @@ def create_app(config=None):
     app = Flask(__name__)
 
     app.config["DATABASE"] = os.path.join(app.root_path, "..", "data", "messages.db")
-    app.config["ADMIN_PASSWORD"] = os.environ.get("ADMIN_PASSWORD", "admin")
+    app.config["ADMIN_PASSWORD"] = os.environ.get("ADMIN_PASSWORD", "")
 
     if config:
         app.config.update(config)

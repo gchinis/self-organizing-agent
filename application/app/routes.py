@@ -38,7 +38,8 @@ def admin():
     error = None
     success = False
     if request.method == "POST":
-        if request.form.get("password", "") != current_app.config["ADMIN_PASSWORD"]:
+        configured = current_app.config["ADMIN_PASSWORD"]
+        if not configured or request.form.get("password", "") != configured:
             error = "Invalid password"
         else:
             svc.set_message(request.form.get("message", ""))
