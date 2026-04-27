@@ -12,7 +12,10 @@ After each task:
 - **Structure:** app factory in `app/__init__.py`, routes in `app/routes.py`, entry point `run.py`
 - **Tests:** pytest in `tests/`, run via `.venv/bin/python -m pytest tests/ -v`
 - **Venv:** `application/.venv/` (excluded from git)
-- **Endpoints:** `GET /` → "Hello world!", `GET /health` → `{"status": "ok"}`
+- **Endpoints:** `GET /` → dynamic homepage message, `GET /health` → `{"status": "ok"}`, `GET/POST /admin` → password-protected HTML form to update homepage message
+- **Message storage:** `application/data/message.json` (gitignored); falls back to `"Hello world!"` if absent; logic in `app/message.py`
+- **Admin password:** `ADMIN_PASSWORD` env var
 - **Port:** 8080 (macOS reserves 5000 for AirPlay Receiver; 5001 also often occupied by orphaned processes)
+- **create_app config:** accepts optional dict to override `MESSAGE_FILE` and `ADMIN_PASSWORD` (used in tests with `tmp_path`)
 
-**CLAUDE.md changes:** Added Flask app section documenting structure, test command, and endpoints.
+**CLAUDE.md changes:** Updated endpoints, added message storage, admin password, and test config override notes.
