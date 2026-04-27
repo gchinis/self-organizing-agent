@@ -12,6 +12,11 @@ def create_app(config=None):
     if config:
         app.config.update(config)
 
+    from .repository import MessageRepository
+    from .message import MessageService
+
+    app.message_service = MessageService(MessageRepository(app.config["DATABASE"]))
+
     from .routes import bp
     app.register_blueprint(bp)
 

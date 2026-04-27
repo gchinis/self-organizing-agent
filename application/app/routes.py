@@ -1,7 +1,5 @@
 from flask import Blueprint, current_app, jsonify, render_template_string, request
 
-from .message import get_message, set_message
-
 bp = Blueprint("main", __name__)
 
 _ADMIN_TEMPLATE = """<!DOCTYPE html>
@@ -26,7 +24,7 @@ _ADMIN_TEMPLATE = """<!DOCTYPE html>
 
 @bp.route("/")
 def index():
-    return get_message()
+    return current_app.message_service.get_message()
 
 
 @bp.route("/health")
@@ -36,17 +34,18 @@ def health():
 
 @bp.route("/admin", methods=["GET", "POST"])
 def admin():
+    svc = current_app.message_service
     error = None
     success = False
     if request.method == "POST":
         if request.form.get("password", "") != current_app.config["ADMIN_PASSWORD"]:
             error = "Invalid password"
         else:
-            set_message(request.form.get("message", ""))
+            svc.set_message(request.form.get("message", ""))
             success = True
     return render_template_string(
         _ADMIN_TEMPLATE,
-        message=get_message(),
+        message=svc.get_message(),
         error=error,
         success=success,
     )

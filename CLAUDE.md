@@ -13,9 +13,12 @@ After each task:
 - **Tests:** pytest in `tests/`, run via `.venv/bin/python -m pytest tests/ -v`
 - **Venv:** `application/.venv/` (excluded from git)
 - **Endpoints:** `GET /` → dynamic homepage message, `GET /health` → `{"status": "ok"}`, `GET/POST /admin` → password-protected HTML form to update homepage message
-- **Message storage:** SQLite at `application/data/messages.db` (gitignored); falls back to `"Hello world!"` if absent; logic in `app/message.py` using stdlib `sqlite3`, table `settings(key TEXT PRIMARY KEY, value TEXT)`
+- **Message storage:** SQLite at `application/data/messages.db` (gitignored); table `settings(key TEXT PRIMARY KEY, value TEXT)`
+- **Layers:** `app/repository.py` → `MessageRepository(db_path)` handles SQLite (no Flask context); `app/message.py` → `MessageService(repository)` owns `DEFAULT_MESSAGE` fallback; routes use `current_app.message_service`
+- **Wiring:** `create_app` instantiates `MessageRepository` + `MessageService` and attaches as `app.message_service`
 - **Admin password:** `ADMIN_PASSWORD` env var
 - **Port:** 8080 (macOS reserves 5000 for AirPlay Receiver; 5001 also often occupied by orphaned processes)
 - **create_app config:** accepts optional dict to override `DATABASE` and `ADMIN_PASSWORD` (used in tests with `tmp_path`)
+- **Tests:** integration tests use real SQLite via `tmp_path`; stub tests swap `app.message_service` with `MessageService(InMemoryRepository())` — no DB needed; service unit tests exercise `MessageService` directly
 
-**CLAUDE.md changes:** Replaced file-based JSON storage with SQLite; updated `DATABASE` config key and test fixture accordingly.
+**CLAUDE.md changes:** Added repository/service layer; updated storage, wiring, and test descriptions.
