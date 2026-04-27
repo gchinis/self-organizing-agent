@@ -7,7 +7,7 @@ from app import create_app
 def app(tmp_path):
     return create_app({
         "TESTING": True,
-        "MESSAGE_FILE": str(tmp_path / "message.json"),
+        "DATABASE": str(tmp_path / "test.db"),
         "ADMIN_PASSWORD": "testpass",
     })
 
@@ -61,7 +61,7 @@ def test_homepage_reflects_updated_message(client):
 def test_message_persists_across_restarts(tmp_path):
     config = {
         "TESTING": True,
-        "MESSAGE_FILE": str(tmp_path / "message.json"),
+        "DATABASE": str(tmp_path / "test.db"),
         "ADMIN_PASSWORD": "testpass",
     }
     app1 = create_app(config)

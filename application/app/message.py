@@ -1,22 +1,42 @@
-import json
 import os
+import sqlite3
 
 from flask import current_app
 
 DEFAULT_MESSAGE = "Hello world!"
 
 
+def _connect():
+    db_path = current_app.config["DATABASE"]
+    db_dir = os.path.dirname(db_path)
+    if db_dir:
+        os.makedirs(db_dir, exist_ok=True)
+    conn = sqlite3.connect(db_path)
+    conn.execute(
+        "CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT)"
+    )
+    conn.commit()
+    return conn
+
+
 def get_message():
-    path = current_app.config["MESSAGE_FILE"]
+    conn = _connect()
     try:
-        with open(path) as f:
-            return json.load(f).get("message", DEFAULT_MESSAGE)
-    except (FileNotFoundError, json.JSONDecodeError):
-        return DEFAULT_MESSAGE
+        row = conn.execute(
+            "SELECT value FROM settings WHERE key = 'message'"
+        ).fetchone()
+        return row[0] if row else DEFAULT_MESSAGE
+    finally:
+        conn.close()
 
 
 def set_message(message):
-    path = current_app.config["MESSAGE_FILE"]
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w") as f:
-        json.dump({"message": message}, f)
+    conn = _connect()
+    try:
+        conn.execute(
+            "INSERT OR REPLACE INTO settings (key, value) VALUES ('message', ?)",
+            (message,),
+        )
+        conn.commit()
+    finally:
+        conn.close()
